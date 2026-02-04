@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国个税计算器 (V1) - 稳定、准确、本地计算</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        header {
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper span.unit {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 40px 12px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 12px;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .result-section {
+            margin-top: 32px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border-color);
+            display: none;
+        }
+
+        .result-card {
+            background-color: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .result-value {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .result-value.highlight {
+            color: var(--primary-color);
+            font-size: 20px;
+        }
+
+        .result-value.success {
+            color: var(--success-color);
+            font-size: 24px;
+        }
+
+        .tax-table-info {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: #fff;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>个税计算器 (V1)</h1>
+        <p class="subtitle">严格遵循中国综合所得月度税率规则</p>
+    </header>
+
+    <div class="calculator-form">
+        <div class="form-group">
+            <label for="monthlySalary">税前月薪</label>
+            <div class="input-wrapper">
+                <input type="number" id="monthlySalary" placeholder="请输入金额" min="0" step="0.01">
+                <span class="unit">元</span>
+            </div>
+            <p class="help-text">您的每月基本工资、奖金等税前总和</p>
+        </div>
+
+        <div class="form-group">
+            <label for="insurance">社保 / 公积金（个人缴纳部分）</label>
+            <div class="input-wrapper">
+                <input type="number" id="insurance" placeholder="0" min="0" step="0.01">
+                <span class="unit">元</span>
+            </div>
+            <p class="help-text">每月从工资中扣除的五险一金个人部分</p>
+        </div>
+
+        <div class="form-group">
+            <label for="deductions">专项附加扣除总额</label>
+            <div class="input-wrapper">
+                <input type="number" id="deductions" placeholder="0" min="0" step="0.01">
+                <span class="unit">元</span>
+            </div>
+            <p class="help-text">包括子女教育、继续教育、住房贷款利息等</p>
+        </div>
+
+        <button onclick="calculateTax()">立即计算</button>
+    </div>
+
+    <div id="resultSection" class="result-section">
+        <div class="result-card">
+            <div class="result-item">
+                <span class="result-label">应纳税所得额</span>
+                <span id="taxableIncome" class="result-value">0.00 元</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">适用税率</span>
+                <span id="taxRate" class="result-value">0%</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">速算扣除数</span>
+                <span id="quickDeduction" class="result-value">0.00 元</span>
+            </div>
+            <div class="result-item" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed #cbd5e1;">
+                <span class="result-label">应缴个税</span>
+                <span id="taxAmount" class="result-value highlight">0.00 元</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">税后到手工资</span>
+                <span id="takeHomePay" class="result-value success">0.00 元</span>
+            </div>
+        </div>
+
+        <div class="tax-table-info">
+            <strong>计算公式：</strong><br>
+            1. 应纳税所得额 = 税前工资 - 社保公积金 - 起征点(5000) - 专项附加扣除<br>
+            2. 个税 = 应纳税所得额 × 税率 - 速算扣除数<br>
+            3. 税后工资 = 税前工资 - 社保公积金 - 个税
+        </div>
+    </div>
+</div>
+
+<footer>
+    数据仅在本地计算，不会上传至服务器
+</footer>
+
+<script>
+    function calculateTax() {
+        // 1. 获取输入值
+        const salary = parseFloat(document.getElementById('monthlySalary').value) || 0;
+        const insurance = parseFloat(document.getElementById('insurance').value) || 0;
+        const deductions = parseFloat(document.getElementById('deductions').value) || 0;
+        const threshold = 5000; // 起征点
+
+        if (salary <= 0) {
+            alert('请输入有效的税前月薪');
+            return;
+        }
+
+        // 2. 计算应纳税所得额
+        // 应纳税所得额 = 税前工资 - 社保公积金 - 起征点 - 专项附加扣除
+        let taxableIncome = salary - insurance - threshold - deductions;
+        
+        // 如果应纳税所得额小于等于0，则无需缴税
+        if (taxableIncome < 0) {
+            taxableIncome = 0;
+        }
+
+        // 3. 匹配税率与速算扣除数
+        let rate = 0;
+        let quickDeduction = 0;
+
+        if (taxableIncome <= 3000) {
+            rate = 0.03;
+            quickDeduction = 0;
+        } else if (taxableIncome <= 12000) {
+            rate = 0.10;
+            quickDeduction = 210;
+        } else if (taxableIncome <= 25000) {
+            rate = 0.20;
+            quickDeduction = 1410;
+        } else if (taxableIncome <= 35000) {
+            rate = 0.25;
+            quickDeduction = 2660;
+        } else if (taxableIncome <= 55000) {
+            rate = 0.30;
+            quickDeduction = 4410;
+        } else if (taxableIncome <= 80000) {
+            rate = 0.35;
+            quickDeduction = 7160;
+        } else {
+            rate = 0.45;
+            quickDeduction = 15160;
+        }
+
+        // 4. 计算应缴个税
+        const taxAmount = taxableIncome * rate - quickDeduction;
+        
+        // 5. 计算税后到手工资
+        const takeHomePay = salary - insurance - taxAmount;
+
+        // 6. 展示结果
+        document.getElementById('taxableIncome').innerText = taxableIncome.toFixed(2) + ' 元';
+        document.getElementById('taxRate').innerText = (rate * 100).toFixed(0) + '%';
+        document.getElementById('quickDeduction').innerText = quickDeduction.toFixed(2) + ' 元';
+        document.getElementById('taxAmount').innerText = taxAmount.toFixed(2) + ' 元';
+        document.getElementById('takeHomePay').innerText = takeHomePay.toFixed(2) + ' 元';
+
+        document.getElementById('resultSection').style.display = 'block';
+        
+        // 滚动到结果区域
+        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
