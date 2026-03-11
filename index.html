@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>中国个税计算器 (V1) - 稳定、准确、本地计算</title>
+    <title>中国个税计算器 (V2) - 工资与年终奖测算</title>
     <style>
         :root {
             --primary-color: #2563eb;
@@ -14,6 +14,7 @@
             --text-muted: #64748b;
             --border-color: #e2e8f0;
             --success-color: #10b981;
+            --warning-color: #f59e0b;
         }
 
         * {
@@ -31,8 +32,8 @@
         }
 
         .container {
-            max-width: 600px;
-            margin: 40px auto;
+            max-width: 650px;
+            margin: 20px auto;
             background: var(--card-bg);
             padding: 32px;
             border-radius: 12px;
@@ -40,7 +41,7 @@
         }
 
         header {
-            margin-bottom: 32px;
+            margin-bottom: 24px;
             text-align: center;
         }
 
@@ -50,9 +51,31 @@
             margin-bottom: 8px;
         }
 
-        p.subtitle {
-            color: var(--text-muted);
+        /* 模式切换样式 */
+        .mode-switcher {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 6px;
             font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            color: var(--text-muted);
+        }
+
+        .mode-btn.active {
+            background: white;
+            color: var(--primary-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         }
 
         .form-group {
@@ -80,7 +103,7 @@
             font-size: 14px;
         }
 
-        input[type="number"] {
+        input[type="number"], select {
             width: 100%;
             padding: 12px 40px 12px 12px;
             border: 1px solid var(--border-color);
@@ -88,11 +111,18 @@
             font-size: 16px;
             transition: border-color 0.2s;
             outline: none;
+            background-color: white;
         }
 
-        input[type="number"]:focus {
+        input[type="number"]:focus, select:focus {
             border-color: var(--primary-color);
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        input[type="number"]:disabled {
+            background-color: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
         }
 
         .help-text {
@@ -101,7 +131,76 @@
             margin-top: 4px;
         }
 
-        button {
+        /* 配置容器通用样式 */
+        .config-container {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            background-color: #f8fafc;
+        }
+
+        .config-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .config-summary {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .toggle-btn {
+            color: var(--primary-color);
+            font-size: 14px;
+            text-decoration: underline;
+        }
+
+        .config-details {
+            margin-top: 16px;
+            display: none;
+            border-top: 1px dashed var(--border-color);
+            padding-top: 16px;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .config-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .config-item label {
+            font-size: 12px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .config-item label input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+        }
+
+        .config-item input[type="number"] {
+            padding: 8px 30px 8px 8px;
+            font-size: 14px;
+        }
+
+        .config-hint {
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        button.main-btn {
             width: 100%;
             background-color: var(--primary-color);
             color: white;
@@ -115,7 +214,7 @@
             margin-top: 12px;
         }
 
-        button:hover {
+        button.main-btn:hover {
             background-color: var(--primary-hover);
         }
 
@@ -163,6 +262,46 @@
             font-size: 24px;
         }
 
+        /* 年终奖对比卡片样式 */
+        .bonus-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .comparison-card {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .comparison-card.recommended {
+            border-color: var(--success-color);
+            background: #f0fdf4;
+        }
+
+        .recommend-badge {
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            background: var(--success-color);
+            color: white;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .comparison-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
         .tax-table-info {
             font-size: 12px;
             color: var(--text-muted);
@@ -179,11 +318,13 @@
             color: var(--text-muted);
         }
 
-        /* 响应式调整 */
         @media (max-width: 480px) {
             .container {
                 padding: 20px;
                 margin: 10px;
+            }
+            .config-grid, .bonus-comparison {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -192,70 +333,238 @@
 
 <div class="container">
     <header>
-        <h1>个税计算器 (V1)</h1>
-        <p class="subtitle">严格遵循中国综合所得月度税率规则</p>
+        <h1>个税计算器 (V2)</h1>
+        <p class="subtitle">中国综合所得累计预扣法 & 年终奖测算</p>
     </header>
 
-    <div class="calculator-form">
-        <div class="form-group">
-            <label for="monthlySalary">税前月薪</label>
-            <div class="input-wrapper">
-                <input type="number" id="monthlySalary" placeholder="请输入金额" min="0" step="0.01">
-                <span class="unit">元</span>
-            </div>
-            <p class="help-text">您的每月基本工资、奖金等税前总和</p>
-        </div>
-
-        <div class="form-group">
-            <label for="insurance">社保 / 公积金（个人缴纳部分）</label>
-            <div class="input-wrapper">
-                <input type="number" id="insurance" placeholder="0" min="0" step="0.01">
-                <span class="unit">元</span>
-            </div>
-            <p class="help-text">每月从工资中扣除的五险一金个人部分</p>
-        </div>
-
-        <div class="form-group">
-            <label for="deductions">专项附加扣除总额</label>
-            <div class="input-wrapper">
-                <input type="number" id="deductions" placeholder="0" min="0" step="0.01">
-                <span class="unit">元</span>
-            </div>
-            <p class="help-text">包括子女教育、继续教育、住房贷款利息等</p>
-        </div>
-
-        <button onclick="calculateTax()">立即计算</button>
+    <!-- 模式切换 -->
+    <div class="mode-switcher">
+        <div id="modeSalary" class="mode-btn active" onclick="switchMode('salary')">工资个税计算</div>
+        <div id="modeBonus" class="mode-btn" onclick="switchMode('bonus')">年终奖计算</div>
     </div>
 
-    <div id="resultSection" class="result-section">
+    <div class="calculator-form">
+        <!-- 基础工资输入 -->
+        <div class="form-group" id="bonusAmountGroup" style="display: none;">
+            <label for="bonusAmount">年终奖金额</label>
+            <div class="input-wrapper">
+                <input type="number" id="bonusAmount" placeholder="请输入年终奖总额" min="0" step="0.01">
+                <span class="unit">元</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="monthlySalary" id="salaryLabel">当月税前工资</label>
+            <div class="input-wrapper">
+                <input type="number" id="monthlySalary" placeholder="请输入金额" min="0" step="0.01" oninput="updateAllTotals()">
+                <span class="unit">元</span>
+            </div>
+            <p class="help-text" id="salaryHelp">本月基本工资、奖金等税前总和</p>
+        </div>
+
+        <!-- 五险一金明细配置 (复用) -->
+        <div class="form-group">
+            <label>五险一金（个人缴纳部分）</label>
+            <div class="config-container">
+                <div class="config-header" onclick="toggleConfig('insuranceDetails', 'insuranceToggleBtn')">
+                    <div>合计：<span id="insuranceTotalDisplay" class="config-summary">0.00</span> 元</div>
+                    <div id="insuranceToggleBtn" class="toggle-btn">配置明细</div>
+                </div>
+                
+                <div id="insuranceDetails" class="config-details">
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label>养老保险</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="pensionRate" value="8" min="0" max="100" step="0.1" oninput="updateAllTotals()">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                        <div class="config-item">
+                            <label>医疗保险</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="medicalRate" value="2" min="0" max="100" step="0.1" oninput="updateAllTotals()">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                        <div class="config-item">
+                            <label>失业保险</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="unemploymentRate" value="1" min="0" max="100" step="0.1" oninput="updateAllTotals()">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                        <div class="config-item">
+                            <label>住房公积金</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="housingRate" value="12" min="0" max="100" step="0.1" oninput="updateAllTotals()">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                        <div class="config-item">
+                            <label>工伤保险</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="injuryRate" value="0" min="0" max="100" step="0.1" oninput="updateAllTotals()">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                        <div class="config-item">
+                            <label>生育保险</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="maternityRate" value="0" min="0" max="100" step="0.1" oninput="updateAllTotals()">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 专项附加扣除配置 (复用) -->
+        <div class="form-group">
+            <label>专项附加扣除</label>
+            <div class="config-container">
+                <div class="config-header" onclick="toggleConfig('deductionDetails', 'deductionToggleBtn')">
+                    <div>已选：<span id="deductionCountDisplay" class="config-summary">0</span> 项，合计：<span id="deductionTotalDisplay" class="config-summary">0.00</span> 元</div>
+                    <div id="deductionToggleBtn" class="toggle-btn">配置明细</div>
+                </div>
+                
+                <div id="deductionDetails" class="config-details">
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label><input type="checkbox" id="childEduCheck" onchange="handleDeductionChange('childEduCheck', 'childEduAmount')"> 子女教育</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="childEduAmount" value="2000" disabled oninput="updateAllTotals()">
+                                <span class="unit">元</span>
+                            </div>
+                        </div>
+                        <div class="config-item">
+                            <label><input type="checkbox" id="continueEduCheck" onchange="handleDeductionChange('continueEduCheck', 'continueEduAmount')"> 继续教育</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="continueEduAmount" value="400" disabled oninput="updateAllTotals()">
+                                <span class="unit">元</span>
+                            </div>
+                        </div>
+                        <div class="config-item">
+                            <label><input type="checkbox" id="seriousIllCheck" onchange="handleDeductionChange('seriousIllCheck', 'seriousIllAmount')"> 大病医疗</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="seriousIllAmount" value="0" disabled oninput="updateAllTotals()">
+                                <span class="unit">元</span>
+                            </div>
+                        </div>
+                        <div class="config-item">
+                            <label><input type="checkbox" id="housingLoanCheck" onchange="handleDeductionChange('housingLoanCheck', 'housingLoanAmount')"> 住房贷款利息</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="housingLoanAmount" value="1000" disabled oninput="updateAllTotals()">
+                                <span class="unit">元</span>
+                            </div>
+                        </div>
+                        <div class="config-item">
+                            <label><input type="checkbox" id="housingRentCheck" onchange="handleDeductionChange('housingRentCheck', 'housingRentAmount')"> 住房租金</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="housingRentAmount" value="1500" disabled oninput="updateAllTotals()">
+                                <span class="unit">元</span>
+                            </div>
+                        </div>
+                        <div class="config-item">
+                            <label><input type="checkbox" id="elderlyCareCheck" onchange="handleDeductionChange('elderlyCareCheck', 'elderlyCareAmount')"> 赡养老人</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="elderlyCareAmount" value="3000" disabled oninput="updateAllTotals()">
+                                <span class="unit">元</span>
+                            </div>
+                        </div>
+                        <div class="config-item">
+                            <label><input type="checkbox" id="babyCareCheck" onchange="handleDeductionChange('babyCareCheck', 'babyCareAmount')"> 3岁以下婴幼儿照护</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="babyCareAmount" value="2000" disabled oninput="updateAllTotals()">
+                                <span class="unit">元</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="monthCount">累计缴纳期数（1–12）</label>
+            <div class="input-wrapper">
+                <select id="monthCount">
+                    <option value="1">1 (1月)</option>
+                    <option value="2">2 (2月)</option>
+                    <option value="3">3 (3月)</option>
+                    <option value="4">4 (4月)</option>
+                    <option value="5">5 (5月)</option>
+                    <option value="6">6 (6月)</option>
+                    <option value="7">7 (7月)</option>
+                    <option value="8">8 (8月)</option>
+                    <option value="9">9 (9月)</option>
+                    <option value="10">10 (10月)</option>
+                    <option value="11">11 (11月)</option>
+                    <option value="12">12 (12月)</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="main-btn" onclick="handleCalculate()">立即计算</button>
+    </div>
+
+    <!-- 工资计算结果展示 -->
+    <div id="salaryResultSection" class="result-section">
         <div class="result-card">
             <div class="result-item">
-                <span class="result-label">应纳税所得额</span>
-                <span id="taxableIncome" class="result-value">0.00 元</span>
+                <span class="result-label">累计应纳税所得额</span>
+                <span id="cumulativeTaxableIncome" class="result-value">0.00 元</span>
             </div>
             <div class="result-item">
-                <span class="result-label">适用税率</span>
+                <span class="result-label">当前适用税率</span>
                 <span id="taxRate" class="result-value">0%</span>
             </div>
-            <div class="result-item">
-                <span class="result-label">速算扣除数</span>
-                <span id="quickDeduction" class="result-value">0.00 元</span>
-            </div>
             <div class="result-item" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed #cbd5e1;">
-                <span class="result-label">应缴个税</span>
-                <span id="taxAmount" class="result-value highlight">0.00 元</span>
+                <span class="result-label"><strong>本月应缴个税</strong></span>
+                <span id="monthlyTaxAmount" class="result-value highlight">0.00 元</span>
             </div>
             <div class="result-item">
-                <span class="result-label">税后到手工资</span>
+                <span class="result-label"><strong>本月税后到手</strong></span>
                 <span id="takeHomePay" class="result-value success">0.00 元</span>
             </div>
         </div>
+    </div>
 
-        <div class="tax-table-info">
-            <strong>计算公式：</strong><br>
-            1. 应纳税所得额 = 税前工资 - 社保公积金 - 起征点(5000) - 专项附加扣除<br>
-            2. 个税 = 应纳税所得额 × 税率 - 速算扣除数<br>
-            3. 税后工资 = 税前工资 - 社保公积金 - 个税
+    <!-- 年终奖计算结果展示 -->
+    <div id="bonusResultSection" class="result-section">
+        <div class="bonus-comparison">
+            <div id="separateTaxCard" class="comparison-card">
+                <div class="comparison-title">方式一：单独计税</div>
+                <div class="result-item">
+                    <span class="result-label">新增个税</span>
+                    <span id="separateTaxAmount" class="result-value highlight">0.00 元</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">到手金额</span>
+                    <span id="separateTakeHome" class="result-value success">0.00 元</span>
+                </div>
+            </div>
+            <div id="combinedTaxCard" class="comparison-card">
+                <div class="comparison-title">方式二：合并计税</div>
+                <div class="result-item">
+                    <span class="result-label">新增个税</span>
+                    <span id="combinedTaxAmount" class="result-value highlight">0.00 元</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">到手金额</span>
+                    <span id="combinedTakeHome" class="result-value success">0.00 元</span>
+                </div>
+            </div>
+        </div>
+        <div class="result-card" style="background: #fffbeb; border: 1px solid #fde68a;">
+            <div class="result-item">
+                <span class="result-label">税额差值</span>
+                <span id="taxDiff" class="result-value" style="color: var(--warning-color);">0.00 元</span>
+            </div>
+            <div class="result-item" style="margin-top: 8px;">
+                <span class="result-label"><strong>推荐建议</strong></span>
+                <span id="recommendationText" class="result-value" style="color: var(--success-color);">--</span>
+            </div>
         </div>
     </div>
 </div>
@@ -265,71 +574,177 @@
 </footer>
 
 <script>
-    function calculateTax() {
-        // 1. 获取输入值
+    let currentMode = 'salary';
+    const configStates = { insuranceDetails: false, deductionDetails: false };
+
+    function switchMode(mode) {
+        currentMode = mode;
+        document.getElementById('modeSalary').classList.toggle('active', mode === 'salary');
+        document.getElementById('modeBonus').classList.toggle('active', mode === 'bonus');
+        
+        document.getElementById('bonusAmountGroup').style.display = mode === 'bonus' ? 'block' : 'none';
+        document.getElementById('salaryLabel').innerText = mode === 'bonus' ? '每月税前工资' : '当月税前工资';
+        document.getElementById('salaryHelp').innerText = mode === 'bonus' ? '用于计算原累计税额的基础月薪' : '本月基本工资、奖金等税前总和';
+        
+        // 隐藏结果区域
+        document.getElementById('salaryResultSection').style.display = 'none';
+        document.getElementById('bonusResultSection').style.display = 'none';
+    }
+
+    function toggleConfig(detailsId, btnId) {
+        const details = document.getElementById(detailsId);
+        const btn = document.getElementById(btnId);
+        configStates[detailsId] = !configStates[detailsId];
+        details.style.display = configStates[detailsId] ? 'block' : 'none';
+        btn.innerText = configStates[detailsId] ? '收起明细' : '配置明细';
+    }
+
+    function handleDeductionChange(checkId, amountId) {
+        document.getElementById(amountId).disabled = !document.getElementById(checkId).checked;
+        updateAllTotals();
+    }
+
+    function getInsuranceTotal() {
         const salary = parseFloat(document.getElementById('monthlySalary').value) || 0;
-        const insurance = parseFloat(document.getElementById('insurance').value) || 0;
-        const deductions = parseFloat(document.getElementById('deductions').value) || 0;
-        const threshold = 5000; // 起征点
+        const rates = ['pensionRate', 'medicalRate', 'unemploymentRate', 'housingRate', 'injuryRate', 'maternityRate'];
+        const totalRate = rates.reduce((sum, id) => sum + (parseFloat(document.getElementById(id).value) || 0), 0);
+        return (salary * totalRate) / 100;
+    }
 
-        if (salary <= 0) {
-            alert('请输入有效的税前月薪');
-            return;
-        }
+    function getDeductionTotal() {
+        const deductions = [
+            { check: 'childEduCheck', amount: 'childEduAmount' },
+            { check: 'continueEduCheck', amount: 'continueEduAmount' },
+            { check: 'seriousIllCheck', amount: 'seriousIllAmount' },
+            { check: 'housingLoanCheck', amount: 'housingLoanAmount' },
+            { check: 'housingRentCheck', amount: 'housingRentAmount' },
+            { check: 'elderlyCareCheck', amount: 'elderlyCareAmount' },
+            { check: 'babyCareCheck', amount: 'babyCareAmount' }
+        ];
+        let total = 0, count = 0;
+        deductions.forEach(item => {
+            if (document.getElementById(item.check).checked) {
+                total += parseFloat(document.getElementById(item.amount).value) || 0;
+                count++;
+            }
+        });
+        return { total, count };
+    }
 
-        // 2. 计算应纳税所得额
-        // 应纳税所得额 = 税前工资 - 社保公积金 - 起征点 - 专项附加扣除
-        let taxableIncome = salary - insurance - threshold - deductions;
-        
-        // 如果应纳税所得额小于等于0，则无需缴税
-        if (taxableIncome < 0) {
-            taxableIncome = 0;
-        }
+    function updateAllTotals() {
+        document.getElementById('insuranceTotalDisplay').innerText = getInsuranceTotal().toFixed(2);
+        const d = getDeductionTotal();
+        document.getElementById('deductionTotalDisplay').innerText = d.total.toFixed(2);
+        document.getElementById('deductionCountDisplay').innerText = d.count;
+    }
 
-        // 3. 匹配税率与速算扣除数
-        let rate = 0;
-        let quickDeduction = 0;
+    // 通用个税计算函数
+    function calculateCumulativeTax(taxableIncome) {
+        if (taxableIncome <= 0) return { tax: 0, rate: 0, quick: 0 };
+        let rate = 0, quick = 0;
+        if (taxableIncome <= 36000) { rate = 0.03; quick = 0; }
+        else if (taxableIncome <= 144000) { rate = 0.10; quick = 2520; }
+        else if (taxableIncome <= 300000) { rate = 0.20; quick = 16920; }
+        else if (taxableIncome <= 420000) { rate = 0.25; quick = 31920; }
+        else if (taxableIncome <= 660000) { rate = 0.30; quick = 52920; }
+        else if (taxableIncome <= 960000) { rate = 0.35; quick = 85920; }
+        else { rate = 0.45; quick = 181920; }
+        return { tax: taxableIncome * rate - quick, rate, quick };
+    }
 
-        if (taxableIncome <= 3000) {
-            rate = 0.03;
-            quickDeduction = 0;
-        } else if (taxableIncome <= 12000) {
-            rate = 0.10;
-            quickDeduction = 210;
-        } else if (taxableIncome <= 25000) {
-            rate = 0.20;
-            quickDeduction = 1410;
-        } else if (taxableIncome <= 35000) {
-            rate = 0.25;
-            quickDeduction = 2660;
-        } else if (taxableIncome <= 55000) {
-            rate = 0.30;
-            quickDeduction = 4410;
-        } else if (taxableIncome <= 80000) {
-            rate = 0.35;
-            quickDeduction = 7160;
+    // 单独计税税率表 (月度)
+    function getSeparateTaxRate(monthlyIncome) {
+        if (monthlyIncome <= 3000) return { rate: 0.03, quick: 0 };
+        if (monthlyIncome <= 12000) return { rate: 0.10, quick: 210 };
+        if (monthlyIncome <= 25000) return { rate: 0.20, quick: 1410 };
+        if (monthlyIncome <= 35000) return { rate: 0.25, quick: 2660 };
+        if (monthlyIncome <= 55000) return { rate: 0.30, quick: 4410 };
+        if (monthlyIncome <= 80000) return { rate: 0.35, quick: 7160 };
+        return { rate: 0.45, quick: 15160 };
+    }
+
+    function handleCalculate() {
+        const salary = parseFloat(document.getElementById('monthlySalary').value) || 0;
+        if (salary <= 0) { alert('请输入有效的税前工资'); return; }
+
+        const insurance = getInsuranceTotal();
+        const deductions = getDeductionTotal().total;
+        const monthCount = parseInt(document.getElementById('monthCount').value);
+        const threshold = 5000;
+
+        if (currentMode === 'salary') {
+            const taxableIncome = (salary - insurance - threshold - deductions) * monthCount;
+            const res = calculateCumulativeTax(taxableIncome);
+            
+            let prevTax = 0;
+            if (monthCount > 1) {
+                const prevTaxable = (salary - insurance - threshold - deductions) * (monthCount - 1);
+                prevTax = calculateCumulativeTax(prevTaxable).tax;
+            }
+            
+            const monthlyTax = Math.max(0, res.tax - prevTax);
+            document.getElementById('cumulativeTaxableIncome').innerText = Math.max(0, taxableIncome).toFixed(2) + ' 元';
+            document.getElementById('taxRate').innerText = (res.rate * 100).toFixed(0) + '%';
+            document.getElementById('monthlyTaxAmount').innerText = monthlyTax.toFixed(2) + ' 元';
+            document.getElementById('takeHomePay').innerText = (salary - insurance - monthlyTax).toFixed(2) + ' 元';
+            
+            document.getElementById('salaryResultSection').style.display = 'block';
+            document.getElementById('bonusResultSection').style.display = 'none';
         } else {
-            rate = 0.45;
-            quickDeduction = 15160;
+            const bonus = parseFloat(document.getElementById('bonusAmount').value) || 0;
+            if (bonus <= 0) { alert('请输入有效的年终奖金额'); return; }
+
+            // 1. 计算原累计税额
+            const originalTaxable = (salary - insurance - threshold - deductions) * monthCount;
+            const originalRes = calculateCumulativeTax(originalTaxable);
+
+            // 2. 方式一：单独计税
+            const separateRateInfo = getSeparateTaxRate(bonus / 12);
+            const separateTax = bonus * separateRateInfo.rate - separateRateInfo.quick;
+            const separateTakeHome = bonus - separateTax;
+
+            // 3. 方式二：合并计税
+            const combinedTaxable = originalTaxable + bonus;
+            const combinedRes = calculateCumulativeTax(combinedTaxable);
+            const combinedTax = combinedRes.tax - originalRes.tax;
+            const combinedTakeHome = bonus - combinedTax;
+
+            // 4. 展示结果
+            document.getElementById('separateTaxAmount').innerText = separateTax.toFixed(2) + ' 元';
+            document.getElementById('separateTakeHome').innerText = separateTakeHome.toFixed(2) + ' 元';
+            document.getElementById('combinedTaxAmount').innerText = combinedTax.toFixed(2) + ' 元';
+            document.getElementById('combinedTakeHome').innerText = combinedTakeHome.toFixed(2) + ' 元';
+            
+            const diff = Math.abs(separateTax - combinedTax);
+            document.getElementById('taxDiff').innerText = diff.toFixed(2) + ' 元';
+
+            const separateCard = document.getElementById('separateTaxCard');
+            const combinedCard = document.getElementById('combinedTaxCard');
+            const recommendText = document.getElementById('recommendationText');
+
+            // 移除旧推荐标记
+            document.querySelectorAll('.recommend-badge').forEach(el => el.remove());
+            separateCard.classList.remove('recommended');
+            combinedCard.classList.remove('recommended');
+
+            if (separateTax < combinedTax) {
+                separateCard.classList.add('recommended');
+                separateCard.insertAdjacentHTML('afterbegin', '<div class="recommend-badge">推荐</div>');
+                recommendText.innerText = '推荐使用「单独计税」方式';
+            } else if (combinedTax < separateTax) {
+                combinedCard.classList.add('recommended');
+                combinedCard.insertAdjacentHTML('afterbegin', '<div class="recommend-badge">推荐</div>');
+                recommendText.innerText = '推荐使用「合并计税」方式';
+            } else {
+                recommendText.innerText = '两种计税方式税额相同';
+            }
+
+            document.getElementById('salaryResultSection').style.display = 'none';
+            document.getElementById('bonusResultSection').style.display = 'block';
         }
-
-        // 4. 计算应缴个税
-        const taxAmount = taxableIncome * rate - quickDeduction;
         
-        // 5. 计算税后到手工资
-        const takeHomePay = salary - insurance - taxAmount;
-
-        // 6. 展示结果
-        document.getElementById('taxableIncome').innerText = taxableIncome.toFixed(2) + ' 元';
-        document.getElementById('taxRate').innerText = (rate * 100).toFixed(0) + '%';
-        document.getElementById('quickDeduction').innerText = quickDeduction.toFixed(2) + ' 元';
-        document.getElementById('taxAmount').innerText = taxAmount.toFixed(2) + ' 元';
-        document.getElementById('takeHomePay').innerText = takeHomePay.toFixed(2) + ' 元';
-
-        document.getElementById('resultSection').style.display = 'block';
-        
-        // 滚动到结果区域
-        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        const targetSection = currentMode === 'salary' ? 'salaryResultSection' : 'bonusResultSection';
+        document.getElementById(targetSection).scrollIntoView({ behavior: 'smooth' });
     }
 </script>
 
